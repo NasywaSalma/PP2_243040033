@@ -1,0 +1,171 @@
+# Aplikasi Inventaris Barang – Tugas 4
+## Persistensi Basis Data Menggunakan JDBC
+
+### 1. Deskripsi Proyek
+
+Aplikasi Inventaris Barang merupakan aplikasi berbasis Java Swing yang digunakan untuk mengelola data inventaris barang. Pada Tugas 4, aplikasi dikembangkan dari Tugas 3 dengan menambahkan koneksi ke basis data MySQL menggunakan Java Database Connectivity (JDBC).
+
+Penyimpanan data yang sebelumnya menggunakan `ArrayList` diubah menjadi penyimpanan permanen pada database MySQL. Dengan demikian, data tetap tersedia meskipun aplikasi ditutup dan dijalankan kembali.
+
+### 2. Teknologi yang Digunakan
+
+- Bahasa pemrograman: Java
+- JDK: Java 17
+- IDE: Visual Studio Code
+- Build Tool: Apache Maven
+- Database: MySQL
+- Database Management: phpMyAdmin
+- Database Driver: MySQL Connector/J
+- GUI: Java Swing
+
+### 3. Struktur Proyek
+
+```text
+Tugas4/
+├── pom.xml
+├── README.md
+├── src/
+│   └── main/
+│       └── java/
+│           └── tugas4/
+│               ├── Barang.java
+│               ├── BarangModel.java
+│               ├── BarangDAO.java
+│               ├── Db.java
+│               └── DemoBarangTable.java
+└── Tugas3/
+    ├── Barang.java
+    ├── BarangModel.java
+    └── DemoBarangTable.java
+```
+
+Keterangan:
+- `Barang.java`: Menyimpan representasi objek barang.
+- `BarangModel.java`: Mengelola data yang ditampilkan pada JTable.
+- `Db.java`: Mengatur koneksi aplikasi Java dengan database MySQL.
+- `BarangDAO.java`: Menangani operasi akses database menggunakan JDBC.
+- `DemoBarangTable.java`: Menampilkan antarmuka aplikasi dan menangani interaksi pengguna.
+- `Tugas3/`: Menyimpan versi proyek sebelumnya.
+
+### 4. Konfigurasi Database
+
+Sebelum menjalankan aplikasi, pastikan layanan MySQL sudah aktif melalui Laragon.
+
+Buat database dengan nama:
+
+```sql
+CREATE DATABASE inventaris_p2_243040033;
+```
+
+Kemudian buat tabel `barang`:
+
+```sql
+USE inventaris_p2_243040033;
+
+CREATE TABLE barang (
+    kode INT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    kategori VARCHAR(50) NOT NULL,
+    jumlah INT NOT NULL,
+    harga DECIMAL(15,2) NOT NULL
+);
+```
+
+Tabel tersebut digunakan untuk menyimpan informasi barang dengan atribut kode, nama, kategori, jumlah, dan harga.
+
+### 5. Konfigurasi Koneksi JDBC
+
+Koneksi database diatur melalui kelas `Db.java`.
+
+Konfigurasi koneksi yang digunakan:
+
+- Host: `localhost`
+- Port: `3306`
+- Database: `inventaris_p2_243040033`
+- Username MySQL: `root`
+- Password: Sesuai konfigurasi MySQL lokal.
+
+Pastikan konfigurasi URL JDBC, username, dan password pada kelas `Db.java` sesuai dengan pengaturan MySQL yang digunakan.
+
+### 6. Dependensi MySQL Connector/J
+
+Proyek menggunakan MySQL Connector/J sebagai driver JDBC agar aplikasi Java dapat berkomunikasi dengan server MySQL.
+
+Dependensi dikelola menggunakan Maven melalui file `pom.xml`.
+
+Koordinat dependensi:
+
+```xml
+<dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+    <version>9.5.0</version>
+</dependency>
+```
+
+### 7. Fitur Aplikasi
+
+Aplikasi memiliki beberapa fitur utama:
+
+1. **Read** – Menampilkan seluruh data barang dari database.
+2. **Create** – Menambahkan data barang baru ke database.
+3. **Update** – Mengubah data barang yang sudah tersimpan.
+4. **Delete** – Menghapus data barang berdasarkan kode.
+5. **Search** – Mencari barang berdasarkan kode atau nama.
+
+Setelah operasi perubahan data berhasil, aplikasi melakukan pemuatan ulang data dari database agar tampilan tabel sesuai dengan data yang tersimpan.
+
+### 8. Implementasi JDBC
+
+Implementasi JDBC pada aplikasi mencakup beberapa komponen:
+
+- `DriverManager` digunakan untuk memperoleh koneksi database.
+- `Connection` digunakan untuk merepresentasikan koneksi ke MySQL.
+- `PreparedStatement` digunakan untuk menjalankan perintah SQL dengan parameter.
+- `ResultSet` digunakan untuk membaca hasil query SELECT.
+- `executeQuery()` digunakan untuk menjalankan query pembacaan data.
+- `executeUpdate()` digunakan untuk menjalankan INSERT, UPDATE, dan DELETE.
+- `try-with-resources` digunakan untuk mengelola dan menutup resource JDBC secara otomatis.
+
+### 9. Cara Menjalankan Aplikasi
+
+1. Pastikan JDK 17 sudah terpasang.
+2. Pastikan Visual Studio Code dan Java Extension Pack sudah tersedia.
+3. Pastikan Apache Maven dapat digunakan.
+4. Jalankan Laragon dan aktifkan layanan MySQL.
+5. Pastikan database `inventaris_p2_243040033` beserta tabel `barang` sudah dibuat.
+6. Buka folder `Tugas4` melalui Visual Studio Code.
+7. Pastikan dependensi Maven berhasil dimuat.
+8. Buka file `DemoBarangTable.java`.
+9. Jalankan kelas `DemoBarangTable` melalui tombol Run Java di Visual Studio Code.
+
+### 10. Pengujian Aplikasi
+
+Pengujian dilakukan untuk memastikan integrasi Java dengan MySQL berjalan sesuai kebutuhan.
+
+Skenario pengujian meliputi:
+
+- Menampilkan data barang dari database.
+- Menambahkan data barang baru.
+- Mengubah data barang.
+- Menghapus data barang.
+- Mencari data berdasarkan kode dan nama.
+- Menguji penggunaan kode barang yang sudah terdaftar.
+- Menguji masukan nama barang yang mengandung apostrof.
+- Menutup dan menjalankan kembali aplikasi untuk memeriksa persistensi data.
+- Menguji kondisi ketika koneksi database mengalami kegagalan.
+
+Hasil pengujian didokumentasikan melalui tangkapan layar aplikasi dan phpMyAdmin.
+
+### 11. Kesimpulan
+
+Pengembangan Tugas 4 berhasil mengintegrasikan aplikasi Inventaris Barang berbasis Java dengan database MySQL menggunakan JDBC. Implementasi ini memungkinkan proses pengelolaan data dilakukan secara langsung terhadap database, sehingga data dapat tersimpan secara permanen.
+
+Penggunaan `PreparedStatement` dan `try-with-resources` membantu membuat pengaksesan database lebih terstruktur serta mendukung pengelolaan resource dan keamanan query.
+
+---
+
+**Mata Kuliah:** IF21W0508 – Praktikum Pemrograman II  
+**Tugas:** Tugas 4 – Persistensi Basis Data melalui JDBC  
+**Bahasa Pemrograman:** Java  
+**Database:** MySQL
